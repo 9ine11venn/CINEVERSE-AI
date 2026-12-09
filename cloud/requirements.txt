@@ -1,8 +1,13 @@
-numpy==2.2.6
-pandas==2.2.3
-scipy==1.15.3
-scikit-learn==1.6.1
-streamlit==1.49.1
+numpy==2.2.6; python_version < "3.14"
+numpy>=2.3.4; python_version >= "3.14"
+pandas==2.2.3; python_version < "3.14"
+pandas>=2.3.3,<3; python_version >= "3.14"
+scipy==1.15.3; python_version < "3.14"
+scipy>=1.16.2; python_version >= "3.14"
+scikit-learn==1.6.1; python_version < "3.14"
+scikit-learn>=1.7.2; python_version >= "3.14"
+streamlit==1.49.1; python_version < "3.14"
+streamlit>=1.51.0,<2; python_version >= "3.14"
 plotly==6.3.0
 requests==2.34.2
 pillow==11.3.0

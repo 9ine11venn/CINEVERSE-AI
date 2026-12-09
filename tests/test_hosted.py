@@ -58,3 +58,15 @@ def test_default_tmdb_cache_falls_back_on_readonly_root(tmp_path, monkeypatch):
         pass
     assert api.cache == tmp_path / "cineverse-tmdb-cache.sqlite3"
     assert api.cache.is_file()
+
+
+def test_stretch_kwarg_compatibility():
+    import streamlit as st
+    from src.ui_components import stretch_kwarg
+    def legacy_widget(use_container_width=False): pass
+    def modern_widget(width="content"): pass
+    assert stretch_kwarg(legacy_widget) == {"use_container_width": True}
+    assert stretch_kwarg(modern_widget) == {"width": "stretch"}
+    for widget in (st.plotly_chart, st.dataframe, st.image, st.page_link, st.button):
+        kwargs = stretch_kwarg(widget)
+        assert kwargs in ({"width": "stretch"}, {"use_container_width": True})

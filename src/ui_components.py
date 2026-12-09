@@ -1,6 +1,7 @@
 import base64
 from functools import lru_cache
 from html import escape
+import inspect
 import pandas as pd
 import streamlit as st
 from .data_loader import ROOT
@@ -10,6 +11,12 @@ ART = {"Sci-Fi":"orbit", "Crime":"city","Film-Noir":"city","Western":"dunes","Wa
        "Animation":"sunset","Adventure":"alpine","Comedy":"sunset","Thriller":"midnight",
        "Horror":"midnight","Drama":"forest","Romance":"ocean","Action":"dunes",
        "Documentary":"ocean","Fantasy":"forest","Mystery":"midnight","Children":"forest","Musical":"city"}
+
+
+@lru_cache(maxsize=8)
+def stretch_kwarg(fn):
+    """Return width='stretch' when supported, falling back to use_container_width=True on Streamlit 1.49."""
+    return {"width": "stretch"} if "width" in inspect.signature(fn).parameters else {"use_container_width": True}
 
 
 @lru_cache(maxsize=24)
@@ -60,7 +67,7 @@ def card(row, saved, prefix, covers=None,collection_path=None):
                 st.text(row.tags or "No viewer tags recorded.")
         is_saved = mid in saved
         if st.button("Remove favourite" if is_saved else "Add to favourites", key=f"{prefix}_{mid}",
-                     icon=":material/bookmark_remove:" if is_saved else ":material/bookmark_add:", use_container_width=True):
+                     icon=":material/bookmark_remove:" if is_saved else ":material/bookmark_add:", **stretch_kwarg(st.button)):
             change(mid, add=not is_saved,path=collection_path)
             st.rerun()
 

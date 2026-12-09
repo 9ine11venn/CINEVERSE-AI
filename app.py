@@ -8,7 +8,7 @@ import streamlit as st
 from src.data_loader import ROOT, OUTPUT, MODEL, RAW, FILES, load_raw, fingerprint
 from src.preprocessing import filter_movies, clean, stats
 from src.hosted import ARCHIVE, fit_archive, session_database
-from src.ui_components import art, section, facts, grid
+from src.ui_components import art, section, facts, grid, stretch_kwarg
 from src.fusion import selection
 from src.live_ui import LiveView, resources
 from src.live_catalogue import browse, page_movies, SECTIONS
@@ -194,7 +194,7 @@ def chart(frame,x,y,title,kind="bar"):
     fig=fn(frame,x=x,y=y,title=title,color_discrete_sequence=["#c48193" if kind=="bar" else "#ab8af2"])
     fig.update_layout(height=330,margin=dict(l=15,r=15,t=50,b=10),paper_bgcolor="#12141c",plot_bgcolor="#12141c",
                       font_color="#efeaf2",title_font_size=16)
-    st.plotly_chart(fig,use_container_width=True,theme=None,config={"displaylogo":False})
+    st.plotly_chart(fig,**stretch_kwarg(st.plotly_chart),theme=None,config={"displaylogo":False})
 
 
 def analytics():
@@ -226,7 +226,7 @@ def analytics():
                 "coverage":"Catalogue coverage","mean_inference_ms":"Mean inference (ms)"}
         metric=st.selectbox("Evaluation metric",list(labels),format_func=labels.get,index=3)
         chart(metrics,"algorithm",metric,f"{labels[metric]} by algorithm")
-        st.dataframe(metrics,hide_index=True,use_container_width=True)
+        st.dataframe(metrics,hide_index=True,**stretch_kwarg(st.dataframe))
         st.caption(f"Top {metrics.k.iloc[0]} recommendations per eligible user. {metrics.users.iloc[0]} users. Inference time is measured in milliseconds.")
     else:
         st.info("Run python -m scripts.evaluate_model to populate the comparison.")
@@ -237,7 +237,7 @@ def about():
     st.write("A recommender sorts a catalogue into a short list for a particular viewer. Your selected films provide the starting point.")
     flow=ROOT/"documentation/figures/architecture.png"
     if flow.exists():
-        st.image(str(flow),caption="From MovieLens records to a ranked shortlist.",use_container_width=True)
+        st.image(str(flow),caption="From MovieLens records to a ranked shortlist.",**stretch_kwarg(st.image))
     for label,body in [
         ("Content-based filtering","Each film has a text profile built from its genres and viewer tags. TF-IDF gives distinctive words more weight. Cosine similarity compares the direction of two profiles. A larger value means more shared emphasis."),
         ("Collaborative filtering","Two films can appeal to the same viewers even if their genres differ. We compare sparse columns of viewer preferences, measured relative to three stars. Pairs need two shared raters and each film needs three ratings."),
@@ -279,10 +279,10 @@ with st.sidebar:
     st.html('<div class="word"><span class="aperture" aria-hidden="true">▶</span>CINEVERSE</div><div class="brand-sub">Discover your next favourite.</div>')
     st.html('<div class="rail-label">Screening room</div>')
     for page in pages[:6]:
-        st.page_link(page,use_container_width=True)
+        st.page_link(page,**stretch_kwarg(st.page_link))
     st.html('<div class="rail-label">Behind the screen</div>')
     for page in pages[6:8]:
-        st.page_link(page,use_container_width=True)
+        st.page_link(page,**stretch_kwarg(st.page_link))
     demo=st.toggle("Offline demo",value=not resources().enabled,help="External requests stop. Recent metadata and the full MovieLens archive stay available.")
     st.caption("Offline demo" if demo else (resources().problem or "TMDB enabled") if resources().enabled else "MovieLens only · TMDB unconfigured")
 live=LiveView(engine,demo,session_database(st.session_state) if hosted else None)
