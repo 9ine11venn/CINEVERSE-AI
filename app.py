@@ -1,13 +1,13 @@
 """CINEVERSE entry point. Run with python -m streamlit run app.py."""
 import json
 import math
+from urllib.parse import quote
 import joblib
 import pandas as pd
-import plotly.express as px
 import streamlit as st
 from src.data_loader import ROOT, OUTPUT, MODEL, RAW, FILES, load_raw, fingerprint
 from src.preprocessing import filter_movies, clean, stats
-from src.database import favourites
+from src.hosted import ARCHIVE, fit_archive, session_database
 from src.ui_components import art, section, facts, grid
 from src.fusion import selection
 from src.live_ui import LiveView, resources
@@ -19,27 +19,30 @@ st.html("<style>" + (ROOT/"assets/styles/cinema.css").read_text(encoding="utf-8"
 
 
 @st.cache_resource(show_spinner="Opening the film archive…")
-def load_app(stamps):
-    bundle = joblib.load(MODEL)
-    if bundle["hashes"] != fingerprint():
-        raise ValueError("The dataset changed. Run setup.bat to rebuild the catalogue and model.")
-    engine = bundle["engine"]
-    data = clean(load_raw())
-    return engine, data["ratings"], stats(engine.movies, data)
+def load_app(hosted, stamps):
+    if hosted:
+        engine, data = fit_archive()
+    else:
+        bundle = joblib.load(MODEL)
+        if bundle["hashes"] != fingerprint():
+            raise ValueError("The dataset changed. Run setup.bat to rebuild the catalogue and model.")
+        engine = bundle["engine"]
+        data = clean(load_raw())
+    names = dict(zip(engine.movies.movieId, engine.movies.title))
+    return engine, data["ratings"], stats(engine.movies, data), names, list(names)
 
 
 try:
-    stamps = tuple(p.stat().st_mtime_ns for p in [MODEL, *(RAW/f"{n}.csv" for n in FILES)])
-    engine, ratings, stat = load_app(stamps)
+    hosted = globals().get("CLOUD_DEPLOYMENT", False)
+    inputs = [ARCHIVE] if hosted else [MODEL, *(RAW/f"{n}.csv" for n in FILES)]
+    stamps = tuple(p.stat().st_mtime_ns for p in inputs)
+    engine, ratings, stat, names, ids = load_app(hosted, stamps)
 except (OSError, ValueError, EOFError, KeyError) as exc:
-    st.error(f"Setup is required. Run setup.bat in the project directory. Details: {exc}")
+    st.error("Could not load the bundled MovieLens archive." if hosted else f"Run setup.bat in the project directory. Details: {exc}")
     st.stop()
 movies = engine.movies
-saved = favourites()
 genres = stat["genre_names"]
 year_range = (int(movies.year.min()), int(movies.year.max()))
-names = dict(zip(movies.movieId, movies.title))
-ids = list(names)
 
 
 def recommend_from(selected):
@@ -50,14 +53,20 @@ def recommend_from(selected):
 
 def home():
     films=live.spotlight()
-    if films:
-        section("Trending today","TMDB · daily collection")
-        live.show_keys([live.remember(f) for f in films[:5]],"trending",shelf=True)
-        latest=browse(live.client,SECTIONS[2],offline=live.offline)
-        released=page_movies(latest)
-        if released:
-            section("Latest releases",latest.state)
-            live.show_keys([live.remember(f) for f in released[:5]],"released",shelf=True)
+    if live.ready:
+        shelves=((SECTIONS[0],"Trending today","trending"),(SECTIONS[2],"Latest releases","released"),
+                 (SECTIONS[3],"Now playing in India","theatres"))
+        for collection_name,heading,widget in shelves:
+            if widget=="trending":
+                titles,state=films,live.status
+            else:
+                reply=browse(live.client,collection_name,offline=live.offline)
+                titles,state=page_movies(reply),reply.state
+            if titles:
+                section(heading,state,"./cinema?collection="+quote(collection_name))
+                # Cover the page's illustrated films first, preserving provider order within each group.
+                covers=sorted(titles,key=lambda film:not film["poster"])[:5]
+                live.show_keys([live.remember(f) for f in covers],widget,shelf=True)
     if hasattr(live,"status"):
         st.caption(live.status)
     st.page_link(search_page,label="Search both catalogues",icon=":material/search:")
@@ -145,7 +154,8 @@ def discover():
 
 def collection():
     st.title("My favourites")
-    st.caption("Your collection is saved in SQLite on this computer.")
+    st.caption("Your favourites are private to this browser session. A reload or server restart can clear them."
+               if hosted else "Your collection is saved in SQLite on this computer.")
     selected=movies[movies.movieId.isin(saved)]
     external=sorted(k for k in live.saved if k.startswith("tmdb:"))
     if selected.empty and not external:
@@ -179,6 +189,7 @@ def collection():
 
 
 def chart(frame,x,y,title,kind="bar"):
+    import plotly.express as px
     fn=px.line if kind=="line" else px.bar
     fig=fn(frame,x=x,y=y,title=title,color_discrete_sequence=["#c48193" if kind=="bar" else "#ab8af2"])
     fig.update_layout(height=330,margin=dict(l=15,r=15,t=50,b=10),paper_bgcolor="#12141c",plot_bgcolor="#12141c",
@@ -274,6 +285,7 @@ with st.sidebar:
         st.page_link(page,use_container_width=True)
     demo=st.toggle("Offline demo",value=not resources().enabled,help="External requests stop. Recent metadata and the full MovieLens archive stay available.")
     st.caption("Offline demo" if demo else (resources().problem or "TMDB enabled") if resources().enabled else "MovieLens only · TMDB unconfigured")
-live=LiveView(engine,demo)
+live=LiveView(engine,demo,session_database(st.session_state) if hosted else None)
+saved={int(key[3:]) for key in live.saved if key.startswith("ml:")}
 current.run()
 

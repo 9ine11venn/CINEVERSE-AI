@@ -52,6 +52,11 @@ h1,h2,h3 {letter-spacing:-.035em}
 .live-card p{font-size:.8rem;color:#bcb8c7;margin:.2rem 0;line-height:1.45}
 .live-card .stars{color:#ead2a9}.live-card .match{color:#cdb6ff}
 .dossier-poster{max-width:280px}
+.one-sheet img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.section-head:has(>a){justify-content:flex-start;flex-wrap:wrap}
+.section-head>a{margin-left:auto;color:#f4d9d8;font-weight:600;font-size:.85rem;text-decoration:none;padding:.5rem .15rem}
+.section-head>a:hover{text-decoration:underline}
+@media(max-width:760px){.section-head:has(>a){flex-direction:row;align-items:baseline}.section-head:has(>a)>span{display:block;flex-basis:100%;order:1}}
 [class*="st-key-shelf_"] [data-testid="stHorizontalBlock"]{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);overflow-x:auto;padding:6px 2px 13px;scroll-snap-type:x proximity}
 [class*="st-key-shelf_"] [data-testid="stColumn"]{width:auto!important;min-width:0!important;scroll-snap-align:start}
 [data-testid="stSidebar"]{background:linear-gradient(175deg,#191920f5,#0d0e14fa 65%);backdrop-filter:blur(14px)}

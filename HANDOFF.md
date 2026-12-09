@@ -13,3 +13,13 @@ Release evidence is in outputs/pytest_cases.txt, browser_tests.txt, browser_fixt
 **Final package verified.** All nine files and 93 source ZIP members were checked. An extracted Windows setup passed the automated and browser suites and reproduced all five historical quality/coverage metrics across seven methods. The optional landing-page style checker raised framework and template findings. The specific keyboard navigation and focus checks passed in Edge.
 
 **Next action:** run the offline demo, or complete the permission and token steps for live acceptance. Before printing, fill the editable academic fields, review the declaration, obtain signatures and export the completed DOCX.
+
+
+## GitHub publication, 9 December 2026
+
+Repository: https://github.com/9ine11venn/CINEVERSE-AI (private). Git checkout for future commits: github-source/. Last verified main commit: 48fa2dcd4a23a0fe88b327216dca79225074c6dd. The original project and personalized university files remain in the parent folder. Review any future changes there before copying them into the Git checkout. The publication is complete. The repository URL can now be entered in the TMDB application; GitHub limits viewing to authorized accounts.
+
+
+## Current live installation · 9 December 2026
+
+Live access was enabled after the owner confirmed permission, and the local read token passed the official authentication endpoint. Open http://127.0.0.1:8501 or run run.bat. Use Live catalogue for all collections, or use the Home shelf links. Leave Offline demo off for live discovery. The 60 automated tests and three browser suites passed. The production browser check writes only local captures under .build/live-verification. Rerun python -m scripts.check_tmdb and node scripts/browser_live_acceptance.cjs against the running app to repeat acceptance. The original MovieLens metrics remain the historical benchmark. The repository checkout contains source changes for local review. No remote publication was requested for this update.

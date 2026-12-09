@@ -20,12 +20,21 @@ from .ui_components import ART, art, section
 
 @st.cache_resource
 def resources():
-    return TMDB(Settings.load())
+    try:
+        secrets=st.secrets.get("tmdb",st.secrets)
+    except FileNotFoundError:
+        secrets={}
+    return TMDB(Settings.load(secrets=secrets))
 
 
 @st.cache_resource
-def archive_index(_engine):
-    return IdMap(_engine.movies), ColdStart(_engine.movies)
+def archive_mapping(_engine):
+    return IdMap(_engine.movies)
+
+
+@st.cache_resource
+def cold_index(_engine):
+    return ColdStart(_engine.movies)
 
 
 def href(key):
@@ -34,6 +43,14 @@ def href(key):
 
 def year_of(film):
     return film.get("date","")[:4] or "Year unknown"
+
+
+def release_label(film):
+    try:
+        released = date.fromisoformat(film.get("date", ""))
+    except ValueError:
+        return year_of(film)
+    return f"{released.day} {released:%b %Y}"
 
 
 def art_style(config, film, kind, offline=False, width=342, client=None):
@@ -54,11 +71,26 @@ def art_style(config, film, kind, offline=False, width=342, client=None):
     return f"image-set(url('{url}') 1x, url('{large}') 2x),{fallback}"
 
 
+def poster_markup(config, film, offline, width, client, detail=False):
+    # The local illustration stays underneath while the browser fetches the real poster.
+    fallback = art_style(config, film, "poster", True, width, client)
+    css = "one-sheet dossier-poster" if detail else "one-sheet"
+    url = "" if offline else image_url(config, film.get("poster"), "poster", width)
+    image = ""
+    if url:
+        large = image_url(config, film["poster"], "poster", width * 2)
+        density = f' srcset="{url} 1x, {large} 2x"' if large and large != url else ""
+        loading = "eager" if detail else "lazy"
+        image = f'<img alt="" src="{url}"{density} loading="{loading}" decoding="async" referrerpolicy="no-referrer">'
+    return f'<div class="{css}" style="background-image:{fallback}">{image}</div>'
+
+
 class LiveView:
-    def __init__(self,engine,offline):
+    def __init__(self,engine,offline,collection_path=None):
         self.engine=engine
         self.client=resources()
-        self.mapping,self.cold=archive_index(engine)
+        self.mapping=archive_mapping(engine)
+        self.collection_path=collection_path
         self.offline=offline
         self.ready=self.client.enabled or (offline and self.client.settings.authorized)
         self.images=self.client.config(offline) if self.ready else {}
@@ -66,7 +98,7 @@ class LiveView:
         for key in list(self.pool):
             if not self.ready or time()-self.pool[key][0]>=RETENTION:
                 self.pool.pop(key)
-        self.saved=collection_keys()
+        self.saved=collection_keys(self.collection_path)
 
     def remember(self,f):
         key=self.mapping.key(f)
@@ -125,8 +157,8 @@ class LiveView:
                 if detail:
                     key=self.remember(detail)
                     if key.startswith("ml:"):
-                        link_id(detail["id"],int(key[3:]))
-            change_key(key,not saved)
+                        link_id(detail["id"],int(key[3:]),self.collection_path)
+            change_key(key,not saved,self.collection_path)
             st.rerun()
 
     def data_for(self,key):
@@ -144,12 +176,12 @@ class LiveView:
         r=self.local(key)
         rating=f"TMDB {f['rating']:.1f}/10" if f.get("rating") is not None else (
             f"MovieLens {r.average:.2f}/5" if r is not None and pd.notna(r.average) else "Unrated")
-        meta=" · ".join((year_of(f),*f["genres"][:2]))
+        meta=" · ".join((release_label(f),*f["genres"][:2]))
         match=f'<p class="match">{score*100:.1f} / 100 content match</p>' if score is not None else ""
         if reason:
             match+=f'<p>{escape(reason)}</p>'
         st.html(f'''<article class="live-card"><a href="{href(key)}" target="_self">
-        <div class="one-sheet" style="background-image:{art_style(self.images,f,"poster",self.offline,185 if compact else 342,self.client)}"></div>
+        {poster_markup(self.images,f,self.offline,185 if compact else 342,self.client)}
         <h3>{escape(f["title"])}</h3></a><p>{escape(meta)}</p><p class="stars">{rating}</p>{match}</article>''')
         self.button(key,widget,f if "id" in f else None)
 
@@ -216,14 +248,15 @@ class LiveView:
                 f=movie(self.client.details(int(key[5:]),offline=True).data)
                 if f:
                     films[key]=f
-        pairs=self.cold.rank(seeds,films,8)
+        cold=cold_index(self.engine)
+        pairs=cold.rank(seeds,films,8)
         section("Content-Based AI Recommendation","Cosine similarity · MovieLens archive and recently browsed films")
         if not pairs:
             st.info("Open a film with descriptive metadata, then try again.")
             return
         st.caption("Scores compare shared genres and words. Keywords, cast, director and original language contribute when supplied.")
         keys=[k for k,_ in pairs]
-        self.show_keys(keys,"cold",dict(pairs),reasons=self.cold.explanations(seeds,keys,films))
+        self.show_keys(keys,"cold",dict(pairs),reasons=cold.explanations(seeds,keys,films))
 
     def search(self):
         st.title("Search both catalogues")
@@ -256,7 +289,8 @@ class LiveView:
             st.info("Live listings require a configured TMDB connection. Browse the MovieLens archive for the offline demonstration.")
             st.markdown("[Browse the archive](./discover)")
             return
-        section_name=st.selectbox("Collection",SECTIONS)
+        requested=st.query_params.get("collection")
+        section_name=st.selectbox("Collection",SECTIONS,index=SECTIONS.index(requested) if requested in SECTIONS else 0)
         filters={}
         popularity_min=0.
         if section_name=="South Indian Cinema":
@@ -317,7 +351,7 @@ class LiveView:
                   f"MovieLens {r.average:.2f}/5" if r is not None and pd.notna(r.average) else "Unrated"),"",detail=True)
         poster,info=st.columns([1,3])
         with poster:
-            st.html(f'<div class="one-sheet dossier-poster" style="background-image:{art_style(self.images,f,"poster",self.offline,client=self.client)}"></div>')
+            st.html(poster_markup(self.images,f,self.offline,342,self.client,detail=True))
             if detail and not self.offline and (f.get("poster") or f.get("backdrop")):
                 if st.button("Keep artwork for offline demo"):
                     urls=[image_url(self.images,f.get(kind),kind,size) for kind,size in (("poster",342),("backdrop",1280))]

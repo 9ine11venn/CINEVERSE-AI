@@ -164,7 +164,7 @@ The server reads it from the environment or private .env file and sends a bearer
 
 **What did the browser checks prove?**
 
-Edge exercised the real offline UI and the connected layout with a test transport. An authenticated provider check and a new-release accuracy study remain outstanding.
+Edge opened the live release catalogue at four screen sizes, loaded official artwork and followed a poster to its matching dossier. Separate tests covered offline browsing and provider failures. New-release ranking quality still needs its own evaluation.
 
 ## One-page revision notes
 

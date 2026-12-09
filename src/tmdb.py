@@ -30,7 +30,7 @@ class Settings:
     authorized: bool = False
 
     @classmethod
-    def load(cls, path=None):
+    def load(cls, path=None, secrets=None):
         values = {}
         path = Path(path or ROOT / ".env")
         if path.is_file():
@@ -39,7 +39,10 @@ class Settings:
                 if sep and key.strip().startswith("TMDB_"):
                     values[key.strip()] = value.strip().strip("'\"")
         def get(key, default=""):
-            return os.environ.get(key, values.get(key, default)).strip()
+            value=os.environ.get(key)
+            if value is None and secrets is not None:
+                value=secrets.get(key)
+            return str(values.get(key, default) if value is None else value).strip()
         region = get("TMDB_REGION","IN").upper()
         language = get("TMDB_LANGUAGE","en-US")
         return cls(get("TMDB_READ_ACCESS_TOKEN"), region if re.fullmatch("[A-Z]{2}",region) else "IN",

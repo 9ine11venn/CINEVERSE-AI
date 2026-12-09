@@ -16,3 +16,17 @@
 - [ ] Student and authorised reviewers sign their own fields. Export the edited DOCX to PDF for the signed print copy.
 - [ ] Submit under the programme's instructions by 11 December 2026.
 
+
+
+## GitHub publication, 9 December 2026
+
+- [x] Create the private repository, publish the reviewed main branch and compare it with a fresh clone.
+- [x] Keep personal academic submissions and local credentials outside the uploaded files.
+
+
+## Authenticated live catalogue · 9 December 2026
+
+- [x] Verify the configured token and the five production feeds.
+- [x] Validate official thumbnails, full posters, hero backdrops, release-date bounds and responsive dossier navigation.
+- [x] Rerun the automated suite and the connected, offline and fixture browser checks.
+- [ ] Before future submission on another computer, configure its private credentials locally if live discovery is required.

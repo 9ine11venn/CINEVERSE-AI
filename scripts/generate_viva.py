@@ -134,7 +134,7 @@ def main():
         ("How does a film with no ratings get a score?","The content path hashes descriptive terms into sparse unit vectors. It averages positive or zero cosine evidence across usable seeds, then displays positive matches in a separate list."),
         ("What can you demonstrate without Wi-Fi?","Search MovieLens, generate hybrid recommendations, save your collection and inspect analytics. Authorized recent snapshots and selected artwork can also be reused for up to seven days."),
         ("Where does the read token go?","The server reads it from the environment or private .env file and sends a bearer header to the official API. Movie images load without that header."),
-        ("What did the browser checks prove?","Edge exercised the real offline UI and the connected layout with a test transport. An authenticated provider check and a new-release accuracy study remain outstanding.")]))
+        ("What did the browser checks prove?","Edge opened the live release catalogue at four screen sizes, loaded official artwork and followed a poster to its matching dossier. Separate tests covered offline browsing and provider failures. New-release ranking quality still needs its own evaluation.")]))
     demo.append(("Show offline discovery","Open Movie search, submit a title, open its dossier and select Find similar movies. Explain that a real live catalogue needs appropriate TMDB permission and a configured read token."))
     sections=[("60-second project introduction",[("Opening statement",intro)]),("Three-minute classroom presentation",talk),
               ("Live demonstration guide",demo)]

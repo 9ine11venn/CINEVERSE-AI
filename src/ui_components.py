@@ -21,8 +21,10 @@ def art(name):
     return f"url(data:image/jpeg;base64,{encoded})"
 
 
-def section(title, detail=""):
-    st.html(f'<div class="section-head"><h2>{escape(title)}</h2><span>{escape(detail)}</span></div>')
+def section(title, detail="", collection_url=""):
+    link = (f'<a href="{escape(collection_url)}" target="_self" aria-label="Browse {escape(title)}">'
+            'Browse collection <span aria-hidden="true">→</span></a>') if collection_url else ""
+    st.html(f'<div class="section-head"><h2>{escape(title)}</h2><span>{escape(detail)}</span>{link}</div>')
 
 
 def facts(stat):
@@ -31,7 +33,7 @@ def facts(stat):
     st.html(f'<div class="facts">{cells}</div>')
 
 
-def card(row, saved, prefix, covers=None):
+def card(row, saved, prefix, covers=None,collection_path=None):
     mid = int(row.movieId)
     genres = [g for g in row.genres.split("|") if g]
     genre = genres[(mid // 4) % len(genres)] if genres else "Film"
@@ -59,7 +61,7 @@ def card(row, saved, prefix, covers=None):
         is_saved = mid in saved
         if st.button("Remove favourite" if is_saved else "Add to favourites", key=f"{prefix}_{mid}",
                      icon=":material/bookmark_remove:" if is_saved else ":material/bookmark_add:", use_container_width=True):
-            change(mid, add=not is_saved)
+            change(mid, add=not is_saved,path=collection_path)
             st.rerun()
 
 
@@ -69,5 +71,5 @@ def grid(frame, saved, prefix, live=None):
         columns = st.columns(3)
         for column, row in zip(columns,frame.iloc[start:start+3].itertuples()):
             with column:
-                card(row,saved,prefix,covers)
+                card(row,saved,prefix,covers,live.collection_path if live else None)
 

@@ -33,11 +33,31 @@ The server caches at most 384 responses and 24 selected images in private SQLite
 
 For cold starts, a separate normalized sparse hashing vectorizer compares genres, overview, keywords, cast, director and original language where available. MovieLens genres and tags use the same feature space. The ranker considers the archive, recently browsed films and a paginated candidate request. Its cosine matches are displayed separately from the validated hybrid ranking. TMDB votes never enter the historical ratings matrix. No new-release accuracy was measured.
 
-The delivered screenshots are real offline captures. Controlled service tests and Edge checks cover connected flows. A production token and permission were unavailable for this release. To verify an authorized installation, open Trending Today, inspect an official poster and backdrop in a dossier, follow an available trailer, save the film, then switch to Offline demo and reopen it. For the repeatable offline and fixture browser checks use `node scripts/browser_smoke.cjs` and `node scripts/browser_live_fixture.cjs` with Playwright and Edge.
+On 9 December 2026, the production check authenticated successfully and returned 20 films from each of five feeds. It verified the latest-release date window and decoded official thumbnails, posters and backdrops. Edge followed a poster to its matching dossier and opened the latest-release collection at desktop, laptop, tablet and phone widths. The Home shelves link directly to their collections. Release cards show the supplied release date, and posters load as they approach the viewport.
+
+To repeat the live browser check, start the configured app on port 8501 and run `node scripts/browser_live_acceptance.cjs` with Playwright and Edge. Live captures stay in the private `.build/live-verification/` directory. The distributable screenshots show the offline application. Run `node scripts/browser_smoke.cjs` and `node scripts/browser_live_fixture.cjs` for the offline and controlled-service checks.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB. The About page includes the approved TMDB mark. [TMDB attribution](https://developer.themoviedb.org/docs/faq)
 
-After configuring authorized access, run `python -m scripts.check_tmdb` to check real listings, detail identity and decoded CDN images without printing the token. Exit code 2 means the required configuration is absent.
+Run `python -m scripts.check_tmdb --auth-only` for the official token check. After configuring authorized access, run `python -m scripts.check_tmdb` to verify real listings, detail identity and decoded CDN images. Exit code 2 means required configuration is absent. Both commands keep credentials out of their output.
+
+## Streamlit Community Cloud
+
+Deploy the private GitHub repository `9ine11venn/CINEVERSE-AI`, branch `main`, with entry point `cloud/app.py` and Python 3.12. Community Cloud installs the runtime dependencies in `cloud/requirements.txt`. Windows setup and the academic tools continue to use the root requirements file.
+
+The hosted entry point verifies the bundled MovieLens ZIP and fits the same sparse models once per server process. Sessions share the read-only model. Each visitor gets a separate temporary SQLite favourites database. Reloads, full-page navigation or a server restart may clear a hosted collection. The desktop app retains its local SQLite database across restarts.
+
+In **Advanced settings → Secrets**, enter the following TOML and replace the empty token value privately. Enable AI use only with the corresponding TMDB permission. Environment variables take precedence over Streamlit Secrets and local dotenv values.
+
+```toml
+[tmdb]
+TMDB_READ_ACCESS_TOKEN = ""
+TMDB_REGION = "IN"
+TMDB_LANGUAGE = "en-US"
+TMDB_AI_APP_AUTHORIZED = true
+```
+
+After deployment, set **Settings → Sharing → This app is public and searchable** for public access to the app. The source repository can remain private. Test in a signed-out browser. [Deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) · [Sharing settings](https://docs.streamlit.io/deploy/streamlit-community-cloud/share-your-app)
 
 ## Start on Windows 11
 

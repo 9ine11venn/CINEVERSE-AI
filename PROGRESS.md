@@ -59,3 +59,19 @@ Tested a missing validation CSV in the disposable extraction. The launcher direc
 
 **Next action** — [Student name] reviews the declaration, completes the editable academic fields, obtains the required signatures and exports the edited DOCX for printing. The nine current deliverables are in `CINEVERSE_FINAL_SUBMISSION/`.
 
+
+
+## Private GitHub publication, 9 December 2026
+
+Published the reviewed project to https://github.com/9ine11venn/CINEVERSE-AI on main at 48fa2dcd4a23a0fe88b327216dca79225074c6dd. The Git working copy is github-source/. The original personalized academic files stay in this workspace. The repository includes anonymized academic guides, report generators, actual screenshots, the executed notebook and all measured ranking results.
+
+Verified the official MovieLens archive checksum and licence, reproduced all nine JPEG illustrations from their generator, and reviewed eleven offline screenshots. Ran the data preparation, model build and pytest in the publication copy (58 passed). Gitleaks 8.30.1 found no leaks in the final staged files or full commit history. GitHub confirmed private visibility. A fresh clone matched the local commit, tree and all 93 paths, and passed git fsck.
+
+
+## Authenticated catalogue and artwork verification · 9 December 2026
+
+TMDB accepted the server-side bearer token at its official authentication endpoint. The project owner confirmed authorization for this AI application. The live checker returned 20 films each for daily and weekly trending, latest releases, upcoming titles and Indian theatrical listings. The latest-release dates passed the rolling-window check. A stable movie ID supplied verified CDN thumbnail, poster and backdrop files.
+
+Live Home now offers individually linked collections. Poster cards include full release dates, lazy thumbnails and device-density variants. Edge checked the release collection at 1920×1080, 1366×768, 768×1024 and 390×844, decoded real artwork and followed a poster to its matching dossier. All 60 automated tests passed, along with 20 offline and six fixture browser checks. The local Python 3.12.16 environment was relinked after its base installation updated; pip check passed.
+
+Commands included python -m scripts.check_tmdb, node scripts/browser_live_acceptance.cjs, node scripts/browser_smoke.cjs, node scripts/browser_live_fixture.cjs, python -m pytest -v and the existing report, viva and packaging scripts. Changes cover the Home and catalogue views, poster markup and styles, checker scripts, regression tests, documentation and evidence. The production screenshots and private cache stay in the local build and data folders.

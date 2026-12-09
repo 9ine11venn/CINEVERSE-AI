@@ -59,9 +59,11 @@ Optional live discovery
    records expire after seven days. Leave the token blank for MovieLens-only use.
 4. Keep .env and data/tmdb-cache.sqlite3 out of deliveries. The token is never
    needed for the academic notebook, offline demo or automated test suite.
-   To check a configured account, run python -m scripts.check_tmdb. It checks
-   real lists, movie identity and CDN images in a temporary cache. Exit 2 means
-   that authorized access has not been configured.
+   Run python -m scripts.check_tmdb --auth-only to verify the read token.
+   Run python -m scripts.check_tmdb to check five live feeds, release dates,
+   movie identity and three CDN image sizes in a temporary cache. Exit 2 means
+   required configuration is missing. Start the app and run
+   node scripts/browser_live_acceptance.cjs for the optional live Edge checks.
 Before printing, complete the editable student and faculty fields and obtain signatures.
 See README.md for the evaluation protocol, licence, report rebuild and browser-test commands.
 

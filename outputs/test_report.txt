@@ -1,11 +1,11 @@
 CINEVERSE | Cinematic catalogue verification | 9 December 2026
 Windows x64, Python 3.12.16
 
-58 automated tests passed, zero failed. This includes the 34 earlier regression
+60 automated tests passed, zero failed. This includes the 34 earlier regression
 cases. See outputs/pytest_cases.txt for full results. pip check passed. New
 tests use controlled responses and never require production credentials.
 
-Browser coverage: 20 real offline checks and 6 controlled connected-layout
+Browser coverage: 3 live production groups, 20 offline checks and 6 controlled connected-layout
 checks. Edge exercised 1920x1080, 1366x768, 768x1024 and 390x844 viewports.
 All distributed screenshots were captured from the actual offline application.
 
@@ -40,9 +40,16 @@ PASS  Localized-title search and cache-only discovery after switching to offline
 PASS  Fixture credential absent from rendered HTML; no uncaught browser or Streamlit exceptions
 
 The fixture used a synthetic identity, deterministic catalogue responses and
-a local test image at intercepted CDN URLs. It verifies the integration flow
-and layout. No authenticated provider responses or real movie posters were
-verified. scripts/check_tmdb.py exited 2 (no configured token/authorization).
+a local image. In a separate production run, TMDB accepted authentication.
+Each of five feeds returned 20 films. Latest-release dates matched the requested
+window. A verified movie ID supplied decodable thumbnail, poster and backdrop
+files. Both scripts/check_tmdb.py and scripts/browser_live_acceptance.cjs exited 0.
+
+PRODUCTION EDGE CHECKS
+PASS  Live home shelves, decoded CDN backdrop and thumbnail.
+PASS  Latest-release deep link and 2:3 poster layout at four viewport sizes.
+PASS  Stable dossier link, decoded full poster and browser credential isolation.
+Live screenshots stay in the private build folder. Distributed images show offline mode.
 
 The unchanged MovieLens dataset contains 9,742 films, 610 viewers, 100,836
 ratings and 3,683 tags. Original selection digest:
@@ -68,7 +75,7 @@ seven historical comparisons. All nine files and 93 source members passed
 byte or archive integrity checks. No private cache, dotenv secret file, runtime
 log, SQLite collection, environment or JWT-like credential was found in the ZIP.
 
-A supplementary landing-page checker reported 34 findings, including Streamlit
+A supplementary landing-page checker on the previous release reported 34 findings, including Streamlit
 bundle syntax treated as shaders, static wrappers and native-widget focus.
 Targeted Edge checks verified the visible search label, keyboard Enter
 navigation and a strengthened 3 px focus outline. The supplementary checker

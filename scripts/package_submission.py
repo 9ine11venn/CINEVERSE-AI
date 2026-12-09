@@ -29,7 +29,7 @@ def main():
         if not target.is_file() or not filecmp.cmp(src,target,shallow=False):
             shutil.copyfile(src,target)
     files=[ROOT/f for f in ["app.py","README.md","PROGRESS.md","TASKS.md","HANDOFF.md","requirements.txt","requirements-win312.lock",
-           ".env.example",".gitignore","setup.bat","run.bat",".streamlit/config.toml",
+           ".env.example",".gitignore","pytest.ini","setup.bat","run.bat",".streamlit/config.toml","cloud/app.py","cloud/requirements.txt",
            "data/ml-latest-small.zip","data/MovieLens-README.txt","notebooks/movie_recommendation.ipynb",
            "documentation/VIVA_PREPARATION.md","documentation/PROJECT_EXPLANATION.md","documentation/SETUP_INSTRUCTIONS.txt"]]
     for pattern in ["src/*.py","scripts/*.py","scripts/*.ps1","scripts/*.cjs","tests/*.py","assets/styles/*.css",

@@ -13,6 +13,43 @@ from src.live_catalogue import IdMap, browse, movie, unified, page_movies
 from src.tmdb import Settings, TMDB, image_url, RETENTION
 
 TEST_SECRET="test-only-opaque-credential"
+
+
+def test_live_poster_and_offline_fallback_are_separate():
+    from src.live_ui import poster_markup, release_label
+    film={"date":"2032-02-29","genres":("Drama",),"poster":"/poster.jpg"}
+    live=poster_markup(CONFIG,film,False,185,None)
+    assert 'loading="lazy"' in live and 'decoding="async"' in live
+    assert "https://image.tmdb.org/t/p/w342/poster.jpg" in live
+    assert 'loading="eager"' in poster_markup(CONFIG,film,False,342,None,detail=True)
+    assert "https://" not in poster_markup(CONFIG,film,True,185,None)
+    assert "<img" not in poster_markup(CONFIG,dict(film,poster=""),False,185,None)
+    assert release_label(film)=="29 Feb 2032"
+    assert release_label({"date":"1995"})=="1995"
+
+
+def test_auth_only_does_not_request_movie_data_or_print_credential(monkeypatch,capsys):
+    from scripts import check_tmdb
+    import sys
+    monkeypatch.setattr(sys,"argv",["check_tmdb","--auth-only"])
+    monkeypatch.setattr(Settings,"load",classmethod(lambda cls:Settings(TEST_SECRET,authorized=False)))
+    calls=[]
+    class AuthResponse:
+        status_code=200
+        def __enter__(self): return self
+        def __exit__(self,*args): pass
+        def json(self): return {"success":True}
+    def send(url,**kwargs):
+        calls.append(url)
+        assert kwargs["headers"]["Authorization"]=="Bearer "+TEST_SECRET
+        assert kwargs["allow_redirects"] is False and kwargs["timeout"]
+        return AuthResponse()
+    monkeypatch.setattr(check_tmdb.requests,"get",send)
+    assert check_tmdb.main()==0
+    assert calls==["https://api.themoviedb.org/3/authentication"]
+    assert TEST_SECRET not in capsys.readouterr().out
+
+
 CONFIG={"secure_base_url":"https://image.tmdb.org/t/p/","poster_sizes":["w92","w342","w500","original"],
         "backdrop_sizes":["w300","w1280","original"]}
 SAMPLE={"id":90000001,"title":"Fixture feature","original_title":"Fixture original","release_date":"2031-05-04",

@@ -19,11 +19,16 @@ def load_raw(folder=RAW):
         path = folder / f"{name}.csv"
         if not path.is_file():
             raise FileNotFoundError(f"Missing {path.name}. Extract {URL} into data/raw/ and run setup.bat.")
-        frame = pd.read_csv(path, dtype={"imdbId": "string", "tmdbId": "string"} if name == "links" else None)
-        if set(required) - set(frame):
-            raise ValueError(f"{path.name} needs the columns {required}")
-        frames[name] = frame[required].copy()
+        frames[name] = read_table(name, path)
     return frames
+
+
+def read_table(name, source):
+    required = FILES[name]
+    frame = pd.read_csv(source, dtype={"imdbId": "string", "tmdbId": "string"} if name == "links" else None)
+    if set(required) - set(frame):
+        raise ValueError(f"{name}.csv needs the columns {required}")
+    return frame[required]
 
 
 def fingerprint(folder=RAW):
