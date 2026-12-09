@@ -70,3 +70,21 @@ def test_stretch_kwarg_compatibility():
     for widget in (st.plotly_chart, st.dataframe, st.image, st.page_link, st.button):
         kwargs = stretch_kwarg(widget)
         assert kwargs in ({"width": "stretch"}, {"use_container_width": True})
+
+
+def test_hosted_query_param_dossier_and_token_cleaning(monkeypatch):
+    from src import live_ui
+    live_ui.resources.clear()
+    monkeypatch.delenv("TMDB_READ_ACCESS_TOKEN", raising=False)
+    monkeypatch.delenv("TMDB_AI_APP_AUTHORIZED", raising=False)
+    s = Settings.load(secrets={"TMDB_READ_ACCESS_TOKEN": "Bearer  abc \n def ", "TMDB_AI_APP_AUTHORIZED": True})
+    assert s.token == "abcdef" and s.authorized is True
+    app = AppTest.from_file(str(ROOT / "cloud/app.py"), default_timeout=40)
+    app.query_params["id"] = "ml:1"
+    app.run()
+    assert not app.exception
+    assert any("Toy Story" in getattr(m.proto, "body", "") for m in app.get("html"))
+    btn = next(b for b in app.button if b.label == "Find similar movies")
+    btn.click().run()
+    assert not app.exception
+    assert any("Toy Story 2" in getattr(m.proto, "body", "") for m in app.get("html"))

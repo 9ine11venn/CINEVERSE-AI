@@ -1,8 +1,8 @@
 CINEVERSE | Cinematic catalogue verification | 9 December 2026
 Windows x64, Python 3.12.16
 
-66 automated tests passed, zero failed. This includes the 34 earlier regression
-cases and 6 hosted cloud/secrets checks. See outputs/pytest_cases.txt for full results. pip check passed. New
+67 automated tests passed, zero failed. This includes the 34 earlier regression
+cases and 7 hosted cloud/secrets checks. See outputs/pytest_cases.txt for full results. pip check passed. New
 tests use controlled responses and never require production credentials.
 
 Browser coverage: 3 live production groups, 20 offline checks and 6 controlled connected-layout

@@ -2,6 +2,7 @@
 from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
+import hashlib
 from html import escape
 from time import time
 from urllib.parse import quote
@@ -19,8 +20,7 @@ from .tmdb import Settings, TMDB, RETENTION, image_url
 from .ui_components import ART, art, section
 
 
-@st.cache_resource
-def resources():
+def _loaded_settings():
     try:
         tmdb_section = st.secrets.get("tmdb")
         if isinstance(tmdb_section, Mapping):
@@ -29,7 +29,21 @@ def resources():
             secrets = st.secrets
     except FileNotFoundError:
         secrets = {}
-    return TMDB(Settings.load(secrets=secrets))
+    return Settings.load(secrets=secrets)
+
+
+@st.cache_resource
+def _cached_tmdb(digest):
+    return TMDB(_loaded_settings())
+
+
+def resources():
+    s = _loaded_settings()
+    digest = hashlib.sha256(f"{s.token}|{s.region}|{s.language}|{s.authorized}".encode()).hexdigest()
+    return _cached_tmdb(digest)
+
+
+resources.clear = _cached_tmdb.clear
 
 
 @st.cache_resource
@@ -42,8 +56,9 @@ def cold_index(_engine):
     return ColdStart(_engine.movies)
 
 
-def href(key):
-    return "./film?id="+quote(key,safe=":")
+def href(key, hosted=False):
+    prefix = "./?id=" if hosted else "./film?id="
+    return prefix+quote(key,safe=":")
 
 
 def year_of(film):
@@ -91,11 +106,12 @@ def poster_markup(config, film, offline, width, client, detail=False):
 
 
 class LiveView:
-    def __init__(self,engine,offline,collection_path=None):
+    def __init__(self,engine,offline,collection_path=None,hosted=False):
         self.engine=engine
         self.client=resources()
         self.mapping=archive_mapping(engine)
         self.collection_path=collection_path
+        self.hosted=hosted
         self.offline=offline
         self.ready=self.client.enabled or (offline and self.client.settings.authorized)
         self.images=self.client.config(offline) if self.ready else {}
@@ -185,7 +201,7 @@ class LiveView:
         match=f'<p class="match">{score*100:.1f} / 100 content match</p>' if score is not None else ""
         if reason:
             match+=f'<p>{escape(reason)}</p>'
-        st.html(f'''<article class="live-card"><a href="{href(key)}" target="_self">
+        st.html(f'''<article class="live-card"><a href="{href(key,self.hosted)}" target="_self">
         {poster_markup(self.images,f,self.offline,185 if compact else 342,self.client)}
         <h3>{escape(f["title"])}</h3></a><p>{escape(meta)}</p><p class="stars">{rating}</p>{match}</article>''')
         self.button(key,widget,f if "id" in f else None)
@@ -232,7 +248,7 @@ class LiveView:
         short=description[:235].rsplit(" ",1)[0]+"…" if len(description)>235 else description
         trailer=f.get("trailer","")
         watch=f'<a class="watch" href="{escape(trailer)}" rel="noopener noreferrer" target="_blank">Watch trailer ↗</a>' if trailer else ""
-        info="" if detail else f'<a href="{href(key)}" target="_self">More information</a>'
+        info="" if detail else f'<a href="{href(key,self.hosted)}" target="_self">More information</a>'
         st.html(f'''<section class="hero cinema-hero" style="background-image:{art_style(self.images,f,"backdrop",self.offline,1280,self.client)}">
         <div class="kicker">{escape(label)}</div><h1>{escape(f["title"])}</h1><p class="hero-meta">{escape(meta)}</p>
         <p class="synopsis">{escape(short)}</p><div class="hero-links">{info}{watch}</div></section>''')

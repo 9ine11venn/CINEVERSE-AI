@@ -48,7 +48,11 @@ class Settings:
             return str(values.get(key, default) if value is None else value).strip()
         region = get("TMDB_REGION","IN").upper()
         language = get("TMDB_LANGUAGE","en-US")
-        return cls(get("TMDB_READ_ACCESS_TOKEN"), region if re.fullmatch("[A-Z]{2}",region) else "IN",
+        raw_token = get("TMDB_READ_ACCESS_TOKEN")
+        if raw_token.lower().startswith("bearer "):
+            raw_token = raw_token[7:]
+        token = re.sub(r"\s+", "", raw_token)
+        return cls(token, region if re.fullmatch("[A-Z]{2}",region) else "IN",
                    language if re.fullmatch("[a-z]{2}(-[A-Z]{2})?",language) else "en-US",
                    get("TMDB_AI_APP_AUTHORIZED").lower()=="true")
 
@@ -130,7 +134,7 @@ class TMDB:
             for attempt in range(3):
                 try:
                     response=self.transport(BASE+path,params=params,
-                        headers={"Authorization":"Bearer "+self.settings.token,"Accept":"application/json"},
+                        headers={"Authorization":"Bearer "+self.settings.token,"Accept":"application/json","User-Agent":"CINEVERSE/1.0"},
                         timeout=(2.5,4),allow_redirects=False)
                     status=response.status_code
                     if status==200:
@@ -150,8 +154,12 @@ class TMDB:
                             self.misses.clear()
                         self.misses[key]=self.clock()+1800
                         return fallback("Movie unavailable")
-                    if status in (401,403):
-                        self.problem="TMDB rejected the credential"
+                    if status == 401:
+                        self.problem="TMDB rejected the credential (HTTP 401)"
+                        self.pause_until=self.clock()+60
+                        return fallback(self.problem)
+                    if status == 403:
+                        self.problem="TMDB denied access to the credential or host (HTTP 403)"
                         self.pause_until=self.clock()+60
                         return fallback(self.problem)
                     if status!=429 and status<500:

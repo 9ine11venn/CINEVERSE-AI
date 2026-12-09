@@ -52,6 +52,18 @@ def recommend_from(selected):
 
 
 def home():
+    if hosted and st.query_params.get("id"):
+        if st.button("← Back to Home", key="back_home_film"):
+            st.query_params.clear()
+            st.rerun()
+        live.details()
+        return
+    if hosted and st.query_params.get("collection"):
+        if st.button("← Back to Home", key="back_home_collection"):
+            st.query_params.clear()
+            st.rerun()
+        live.catalogue()
+        return
     films=live.spotlight()
     if live.ready:
         shelves=((SECTIONS[0],"Trending today","trending"),(SECTIONS[2],"Latest releases","released"),
@@ -63,7 +75,8 @@ def home():
                 reply=browse(live.client,collection_name,offline=live.offline)
                 titles,state=page_movies(reply),reply.state
             if titles:
-                section(heading,state,"./cinema?collection="+quote(collection_name))
+                route_prefix = "./?collection=" if hosted else "./cinema?collection="
+                section(heading,state,route_prefix+quote(collection_name))
                 # Cover the page's illustrated films first, preserving provider order within each group.
                 covers=sorted(titles,key=lambda film:not film["poster"])[:5]
                 live.show_keys([live.remember(f) for f in covers],widget,shelf=True)
@@ -285,7 +298,7 @@ with st.sidebar:
         st.page_link(page,**stretch_kwarg(st.page_link))
     demo=st.toggle("Offline demo",value=not resources().enabled,help="External requests stop. Recent metadata and the full MovieLens archive stay available.")
     st.caption("Offline demo" if demo else (resources().problem or "TMDB enabled") if resources().enabled else "MovieLens only · TMDB unconfigured")
-live=LiveView(engine,demo,session_database(st.session_state) if hosted else None)
+live=LiveView(engine,demo,session_database(st.session_state) if hosted else None,hosted=hosted)
 saved={int(key[3:]) for key in live.saved if key.startswith("ml:")}
 current.run()
 

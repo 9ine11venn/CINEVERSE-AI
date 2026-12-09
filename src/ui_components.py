@@ -40,7 +40,7 @@ def facts(stat):
     st.html(f'<div class="facts">{cells}</div>')
 
 
-def card(row, saved, prefix, covers=None,collection_path=None):
+def card(row, saved, prefix, covers=None,collection_path=None,hosted=False):
     mid = int(row.movieId)
     genres = [g for g in row.genres.split("|") if g]
     genre = genres[(mid // 4) % len(genres)] if genres else "Film"
@@ -51,7 +51,8 @@ def card(row, saved, prefix, covers=None,collection_path=None):
         extra = f'<p class="match">{row.score*100:.1f} / 100 match</p><p class="reason">{escape(row.reason)}</p>'
     with st.container(border=True):
         artwork=(covers or {}).get(mid,art(ART.get(genre,"alpine")))
-        st.html(f'''<article class="film"><a class="film-cover" href="./film?id=ml:{mid}" target="_self"><div aria-hidden="true" class="poster" style="background-image:{artwork}">
+        target = f"./?id=ml:{mid}" if hosted else f"./film?id=ml:{mid}"
+        st.html(f'''<article class="film"><a class="film-cover" href="{target}" target="_self"><div aria-hidden="true" class="poster" style="background-image:{artwork}">
             <span class="stamp">{escape(genre)}</span></div><h3>{escape(row.name)}</h3></a>
             <p class="muted">{year} · {escape(" / ".join(genres) or "Genre unlisted")}</p>
             <p class="stars">{rating} <span class="muted"> · {row.count:,} {"rating" if row.count == 1 else "ratings"}</span></p>{extra}</article>''')
@@ -78,5 +79,5 @@ def grid(frame, saved, prefix, live=None):
         columns = st.columns(3)
         for column, row in zip(columns,frame.iloc[start:start+3].itertuples()):
             with column:
-                card(row,saved,prefix,covers,live.collection_path if live else None)
+                card(row,saved,prefix,covers,live.collection_path if live else None,live.hosted if live else False)
 

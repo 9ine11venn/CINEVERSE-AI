@@ -7,7 +7,7 @@ scipy>=1.16.2; python_version >= "3.14"
 scikit-learn==1.6.1; python_version < "3.14"
 scikit-learn>=1.7.2; python_version >= "3.14"
 streamlit==1.49.1; python_version < "3.14"
-streamlit>=1.51.0,<2; python_version >= "3.14"
+streamlit>=1.51.0,<1.67; python_version >= "3.14"
 plotly==6.3.0
 requests==2.34.2
 pillow==11.3.0
