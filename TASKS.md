@@ -30,3 +30,13 @@
 - [x] Validate official thumbnails, full posters, hero backdrops, release-date bounds and responsive dossier navigation.
 - [x] Rerun the automated suite and the connected, offline and fixture browser checks.
 - [ ] Before future submission on another computer, configure its private credentials locally if live discovery is required.
+
+
+## Streamlit Community Cloud handover · 9 December 2026
+
+- [x] Audit repository, git history, and submission archive for exposed credentials or secrets.
+- [x] Verify Linux cloud dependencies (`cloud/requirements.txt`), bundled MovieLens startup (`cloud/app.py`), and Streamlit Secrets support.
+- [x] Push verified source updates to `https://github.com/9ine11venn/CINEVERSE-AI` (`main`).
+- [ ] Deploy `cloud/app.py` on Streamlit Community Cloud and configure TMDB secrets privately.
+- [ ] Verify the live public URL (desktop, mobile responsiveness, posters, latest movies, AI recommendations).
+- [ ] Generate QR code from the verified public URL and update academic documentation and `CINEVERSE_FINAL_SUBMISSION/`.

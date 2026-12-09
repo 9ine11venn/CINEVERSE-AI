@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import sqlite3
+import tempfile
 from threading import BoundedSemaphore
 import time
 from io import BytesIO
@@ -42,6 +43,8 @@ class Settings:
             value=os.environ.get(key)
             if value is None and secrets is not None:
                 value=secrets.get(key)
+                if value is None:
+                    value=secrets.get(key.lower())
             return str(values.get(key, default) if value is None else value).strip()
         region = get("TMDB_REGION","IN").upper()
         language = get("TMDB_LANGUAGE","en-US")
@@ -59,6 +62,7 @@ class Reply:
 class TMDB:
     def __init__(self, settings, cache=None, transport=requests.get, clock=time.time, sleep=time.sleep):
         self.settings = settings
+        self._default_cache = cache is None
         self.cache = Path(cache or ROOT / "data/tmdb-cache.sqlite3")
         self.transport, self.clock, self.sleep = transport, clock, sleep
         self.slots = BoundedSemaphore(3)
@@ -70,15 +74,24 @@ class TMDB:
     def enabled(self):
         return bool(self.settings.token and self.settings.authorized)
 
-    def _db(self):
-        self.cache.parent.mkdir(parents=True,exist_ok=True)
-        con=sqlite3.connect(self.cache,timeout=5)
+    def _open_db(self, target):
+        target.parent.mkdir(parents=True,exist_ok=True)
+        con=sqlite3.connect(target,timeout=15)
         con.execute("CREATE TABLE IF NOT EXISTS responses (key TEXT PRIMARY KEY, stamp REAL, body TEXT)")
         con.execute("CREATE TABLE IF NOT EXISTS artwork (url TEXT PRIMARY KEY, stamp REAL, content BLOB, mime TEXT)")
         con.execute("DELETE FROM responses WHERE stamp<=?",(self.clock()-RETENTION,))
         con.execute("DELETE FROM artwork WHERE stamp<=?",(self.clock()-RETENTION,))
         con.commit()
         return con
+
+    def _db(self):
+        try:
+            return self._open_db(self.cache)
+        except (OSError, sqlite3.OperationalError):
+            if not self._default_cache:
+                raise
+            self.cache = Path(tempfile.gettempdir()) / "cineverse-tmdb-cache.sqlite3"
+            return self._open_db(self.cache)
 
     @staticmethod
     def valid(path, data):

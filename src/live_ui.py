@@ -1,4 +1,5 @@
 """MovieLens and optional TMDB presentation. Each Streamlit rerun reuses the server cache."""
+from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from html import escape
@@ -21,9 +22,13 @@ from .ui_components import ART, art, section
 @st.cache_resource
 def resources():
     try:
-        secrets=st.secrets.get("tmdb",st.secrets)
+        tmdb_section = st.secrets.get("tmdb")
+        if isinstance(tmdb_section, Mapping):
+            secrets = {**{k: v for k, v in st.secrets.items() if k != "tmdb"}, **tmdb_section}
+        else:
+            secrets = st.secrets
     except FileNotFoundError:
-        secrets={}
+        secrets = {}
     return TMDB(Settings.load(secrets=secrets))
 
 

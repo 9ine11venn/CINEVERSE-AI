@@ -1,9 +1,10 @@
+import sqlite3
 from streamlit.testing.v1 import AppTest
 
 from src.data_loader import ROOT
 from src.database import change_key, collection_keys
 from src.hosted import session_database
-from src.tmdb import Settings
+from src.tmdb import Settings, TMDB
 
 
 def test_cloud_entrypoint_builds_from_bundled_archive():
@@ -26,5 +27,34 @@ def test_hosted_secrets_precedence(tmp_path, monkeypatch):
     monkeypatch.delenv("TMDB_REGION", raising=False)
     monkeypatch.setenv("TMDB_LANGUAGE","fr-FR")
     settings = Settings.load(local, {"TMDB_REGION":"JP", "TMDB_LANGUAGE":"ja-JP",
-                                     "TMDB_AI_APP_AUTHORIZED":True})
+                                     "tmdb_ai_app_authorized":True})
     assert (settings.region,settings.language,settings.authorized)==("JP","fr-FR",True)
+
+
+def test_resources_supports_nested_and_flat_secrets(monkeypatch):
+    from src import live_ui
+
+    live_ui.resources.clear()
+    monkeypatch.delenv("TMDB_READ_ACCESS_TOKEN", raising=False)
+    monkeypatch.delenv("TMDB_AI_APP_AUTHORIZED", raising=False)
+    monkeypatch.setattr(live_ui.st, "secrets", {
+        "TMDB_AI_APP_AUTHORIZED": True,
+        "tmdb": {"TMDB_READ_ACCESS_TOKEN": "test-only-token", "TMDB_REGION": "US"},
+    })
+    client = live_ui.resources()
+    assert client.enabled and client.settings.region == "US"
+    live_ui.resources.clear()
+
+
+def test_default_tmdb_cache_falls_back_on_readonly_root(tmp_path, monkeypatch):
+    import tempfile
+    from contextlib import closing
+    real_open = TMDB._open_db
+    monkeypatch.setattr(TMDB, "_open_db", lambda self, target: (_ for _ in ()).throw(sqlite3.OperationalError("readonly"))
+                        if target == ROOT / "data/tmdb-cache.sqlite3" else real_open(self, target))
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    api = TMDB(Settings("test-only-token", authorized=True))
+    with closing(api._db()):
+        pass
+    assert api.cache == tmp_path / "cineverse-tmdb-cache.sqlite3"
+    assert api.cache.is_file()
