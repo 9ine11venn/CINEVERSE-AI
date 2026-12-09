@@ -1,0 +1,67 @@
+CINEVERSE — Windows 11 setup
+[Student name] | [Institution] | BCA AI/ML
+
+1. Install a 64-bit Python 3.12 or 3.11 distribution. Python 3.12 was tested.
+2. Clone the GitHub repository or extract the source ZIP. Open the directory containing app.py.
+3. Run setup.bat. The first dependency installation needs PyPI access or cached packages.
+   The original verified MovieLens archive is included. Setup prepares a local catalogue
+   and fits sparse models. The saved submission measurements are available immediately.
+4. Run run.bat. Open http://127.0.0.1:8501 in Edge, Chrome or another modern browser.
+   Keep the console open while using the app. Press Ctrl+C in that console to stop it.
+5. For later sessions, run run.bat directly. Data, recommendations and artwork work offline.
+
+Manual launch from the extracted folder in Command Prompt
+    call .venv\Scripts\activate.bat
+    python -m streamlit run app.py
+
+PowerShell shortcut
+    .\.venv\Scripts\python.exe -m streamlit run app.py
+
+If the dataset is missing, run python -m scripts.download_data in the active environment.
+For manual recovery obtain https://files.grouplens.org/datasets/movielens/ml-latest-small.zip
+and put the ZIP in data/ml-latest-small.zip or extract the five original files into
+data/raw/ml-latest-small/ (movies.csv, ratings.csv, tags.csv, links.csv and README.txt).
+Run setup.bat again. The full original terms are in data/MovieLens-README.txt.
+
+Independent rebuild and checks, after activating the virtual environment
+    python -m scripts.prepare_data
+    python -m scripts.train_model
+    python -m scripts.evaluate_model --phase validation
+    python -m scripts.evaluate_model --phase test
+    python -m pytest -q
+    python -m scripts.run_notebook
+
+The validation command writes the weight grid and freezes the defaults in
+outputs/selection.json. The test command reads that file and compares the
+seven configurations on the March 2016 holdout. The source package includes
+both measured results and the frozen selection used in the report. Timing
+varies between runs and computers.
+
+To open the notebook interactively, run python -m notebook and choose
+notebooks/movie_recommendation.ipynb. The submitted copy already contains its outputs.
+To use another port, add --server.port 8502 to the Streamlit command.
+
+Favourites are stored in data/favourites.sqlite3 on this installation.
+Existing MovieLens saves are migrated automatically. External movie IDs use a
+separate namespace, and confirmed cross-catalogue identities share a favourite.
+
+Optional live discovery
+1. Review https://www.themoviedb.org/api-terms-of-use and obtain TMDB permission
+   covering use in this AI application. Get the API Read Access Token from
+   https://www.themoviedb.org/settings/api.
+2. From the project directory in PowerShell, if no .env already exists, run
+       Copy-Item .env.example .env
+   Open .env locally. Fill TMDB_READ_ACCESS_TOKEN, set TMDB_REGION=IN and
+   TMDB_LANGUAGE=en-US, and set TMDB_AI_APP_AUTHORIZED=true under that permission.
+3. Restart run.bat. Open Live catalogue. Use Movie search for both catalogues.
+   Select Keep artwork for offline demo in a film dossier before disconnecting.
+   The sidebar Offline demo switch stops external film requests. Private cached
+   records expire after seven days. Leave the token blank for MovieLens-only use.
+4. Keep .env and data/tmdb-cache.sqlite3 out of deliveries. The token is never
+   needed for the academic notebook, offline demo or automated test suite.
+   To check a configured account, run python -m scripts.check_tmdb. It checks
+   real lists, movie identity and CDN images in a temporary cache. Exit 2 means
+   that authorized access has not been configured.
+Before printing, complete the editable student and faculty fields and obtain signatures.
+See README.md for the evaluation protocol, licence, report rebuild and browser-test commands.
+

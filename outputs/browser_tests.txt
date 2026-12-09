@@ -1,0 +1,20 @@
+PASS  Home, featured and historical popularity
+PASS  Search, prefill and six scored recommendations
+PASS  Saved favourite persists across browser sessions
+PASS  Recommendations from the SQLite collection
+PASS  Remove favourite and empty collection
+PASS  Discover title filter and movie detail cards
+PASS  Expandable movie details retain the original MovieLens ID
+PASS  Discover empty search state
+PASS  Genre filter and pagination reset
+PASS  Interactive analytics charts
+PASS  Validation chart contains all 16 configurations and responds to metric choice
+PASS  Final-test chart contains seven frozen comparisons
+PASS  About AI and architecture figure
+PASS  390-pixel mobile home
+PASS  Mobile recommendation form and submit control
+PASS  Tablet catalogue and card layout
+PASS  1920 × 1080 live catalogue explains unavailable connection
+PASS  Offline unified search, stable detail link and hybrid results
+PASS  1366 × 768 laptop spotlight, actions and archive
+PASS  No uncaught browser exceptions; external HTTP requests blocked during tests

@@ -1,0 +1,151 @@
+{
+  "protocol": {
+    "cutoff_unix": 1458635171,
+    "cutoff_utc": "2016-03-22T08:26:11+00:00",
+    "train_ratings": 80669,
+    "future_ratings": 20167,
+    "train_tags": 2443,
+    "candidate_movies": 7886,
+    "future_users": 116,
+    "eligible_users": 28,
+    "eligible_relevant_items": 665,
+    "evaluated_user_ids": [
+      15,
+      18,
+      21,
+      68,
+      103,
+      105,
+      112,
+      119,
+      233,
+      249,
+      282,
+      285,
+      291,
+      292,
+      298,
+      318,
+      326,
+      341,
+      414,
+      424,
+      443,
+      448,
+      462,
+      495,
+      511,
+      537,
+      582,
+      601
+    ],
+    "k": 10,
+    "relevance_min": 4,
+    "max_recent_likes": 5,
+    "train_fraction_target": 0.8
+  },
+  "selection": {
+    "hybrid": "Weighted",
+    "default": "Hybrid",
+    "best_validation": "Weighted 0.05",
+    "paired_ndcg_interval": [
+      0.0017140570151032897,
+      0.01847472593228418
+    ],
+    "default_rule": "Keep collaborative unless the validation winner has positive lower paired bootstrap bound (10,000 user resamples; seed 42).",
+    "weights": {
+      "Weighted": 0.05,
+      "RRF": 0.05,
+      "Adaptive": 0.15,
+      "Original hybrid": 0.6
+    },
+    "validation_start_exclusive": 1258420912,
+    "validation_end_inclusive": 1458635171,
+    "criterion": "Highest validation NDCG@10, then precision, then configuration order."
+  },
+  "data_sha256": {
+    "movies": "5a5f32dd9bb3797b8e728a1b98958789d2b13f294a69fdfbc5727f8a9611aa07",
+    "ratings": "aa289ca83157595d0df6aea1be6a4ded676ddc4385472e8313a8ed9805352646",
+    "tags": "92a9f8bb7916dceef6151209845788c3643f794dfa79d1feaec7121b5960399d",
+    "links": "97ad18e4e56a09363c65676b6cb3482ce3e2cea2372a24620c1599c843325f31"
+  },
+  "results": [
+    {
+      "algorithm": "Popularity",
+      "k": 10,
+      "users": 28,
+      "precision": 0.07499999999999998,
+      "recall": 0.03934697585612219,
+      "hit_rate": 0.25,
+      "ndcg": 0.08569212337790864,
+      "coverage": 0.008496068983007862,
+      "mean_inference_ms": 1.2124464285859307
+    },
+    {
+      "algorithm": "Content",
+      "k": 10,
+      "users": 28,
+      "precision": 0.028571428571428574,
+      "recall": 0.01202236164604052,
+      "hit_rate": 0.17857142857142858,
+      "ndcg": 0.03153088583515374,
+      "coverage": 0.031828556936342886,
+      "mean_inference_ms": 3.163125000063311
+    },
+    {
+      "algorithm": "Collaborative",
+      "k": 10,
+      "users": 28,
+      "precision": 0.11785714285714287,
+      "recall": 0.05181909652047514,
+      "hit_rate": 0.35714285714285715,
+      "ndcg": 0.13117085066171164,
+      "coverage": 0.02345929495308141,
+      "mean_inference_ms": 7.238725000011722
+    },
+    {
+      "algorithm": "Original hybrid",
+      "k": 10,
+      "users": 28,
+      "precision": 0.0035714285714285718,
+      "recall": 0.00046992481203007516,
+      "hit_rate": 0.03571428571428571,
+      "ndcg": 0.002620140074977145,
+      "coverage": 0.03043367993913264,
+      "mean_inference_ms": 9.03723214290559
+    },
+    {
+      "algorithm": "Weighted",
+      "k": 10,
+      "users": 28,
+      "precision": 0.12142857142857146,
+      "recall": 0.054566349267727896,
+      "hit_rate": 0.35714285714285715,
+      "ndcg": 0.13229174602900065,
+      "coverage": 0.0244737509510525,
+      "mean_inference_ms": 9.38130357137977
+    },
+    {
+      "algorithm": "RRF",
+      "k": 10,
+      "users": 28,
+      "precision": 0.12142857142857146,
+      "recall": 0.054566349267727896,
+      "hit_rate": 0.35714285714285715,
+      "ndcg": 0.13309854857139097,
+      "coverage": 0.024600557950798883,
+      "mean_inference_ms": 9.454857142795195
+    },
+    {
+      "algorithm": "Adaptive",
+      "k": 10,
+      "users": 28,
+      "precision": 0.10000000000000002,
+      "recall": 0.05622502448858152,
+      "hit_rate": 0.42857142857142855,
+      "ndcg": 0.10972700424197579,
+      "coverage": 0.027770732944458535,
+      "mean_inference_ms": 9.144803571546488
+    }
+  ]
+}

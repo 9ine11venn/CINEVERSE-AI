@@ -1,0 +1,6 @@
+PASS  Fixture hero and shelves request configured backdrop and poster sizes
+PASS  Fixture details, official-trailer link, new-release save and sparse content matches
+PASS  TMDB-only favourites survive a browser reload and produce content recommendations
+PASS  Film-industry filters and 2:3 fixture cards at all four requested viewport sizes
+PASS  Localized-title search and cache-only discovery after switching to offline demo
+PASS  Fixture credential absent from rendered HTML; no uncaught browser or Streamlit exceptions

@@ -1,0 +1,75 @@
+CINEVERSE | Cinematic catalogue verification | 9 December 2026
+Windows x64, Python 3.12.16
+
+58 automated tests passed, zero failed. This includes the 34 earlier regression
+cases. See outputs/pytest_cases.txt for full results. pip check passed. New
+tests use controlled responses and never require production credentials.
+
+Browser coverage: 20 real offline checks and 6 controlled connected-layout
+checks. Edge exercised 1920x1080, 1366x768, 768x1024 and 390x844 viewports.
+All distributed screenshots were captured from the actual offline application.
+
+OFFLINE BROWSER CHECKS
+PASS  Home, featured and historical popularity
+PASS  Search, prefill and six scored recommendations
+PASS  Saved favourite persists across browser sessions
+PASS  Recommendations from the SQLite collection
+PASS  Remove favourite and empty collection
+PASS  Discover title filter and movie detail cards
+PASS  Expandable movie details retain the original MovieLens ID
+PASS  Discover empty search state
+PASS  Genre filter and pagination reset
+PASS  Interactive analytics charts
+PASS  Validation chart contains all 16 configurations and responds to metric choice
+PASS  Final-test chart contains seven frozen comparisons
+PASS  About AI and architecture figure
+PASS  390-pixel mobile home
+PASS  Mobile recommendation form and submit control
+PASS  Tablet catalogue and card layout
+PASS  1920 × 1080 live catalogue explains unavailable connection
+PASS  Offline unified search, stable detail link and hybrid results
+PASS  1366 × 768 laptop spotlight, actions and archive
+PASS  No uncaught browser exceptions; external HTTP requests blocked during tests
+
+CONNECTED PRESENTATION WITH FIXTURES
+PASS  Fixture hero and shelves request configured backdrop and poster sizes
+PASS  Fixture details, official-trailer link, new-release save and sparse content matches
+PASS  TMDB-only favourites survive a browser reload and produce content recommendations
+PASS  Film-industry filters and 2:3 fixture cards at all four requested viewport sizes
+PASS  Localized-title search and cache-only discovery after switching to offline demo
+PASS  Fixture credential absent from rendered HTML; no uncaught browser or Streamlit exceptions
+
+The fixture used a synthetic identity, deterministic catalogue responses and
+a local test image at intercepted CDN URLs. It verifies the integration flow
+and layout. No authenticated provider responses or real movie posters were
+verified. scripts/check_tmdb.py exited 2 (no configured token/authorization).
+
+The unchanged MovieLens dataset contains 9,742 films, 610 viewers, 100,836
+ratings and 3,683 tags. Original selection digest:
+31ad425c253bec912455c57b8c0557ca2ef5d633d6a499745195007001968ae3.
+The 5/95 hybrid's final NDCG@10 remains 0.1322917460. New content retrieval
+has no independently measured accuracy. Timings in the numbered evaluation
+file belong to the earlier measured historical backtest.
+
+The notebook ran 16 code cells including the new metadata-only example.
+Word exported 35 A4 report pages with 11 figures, 10 native tables and
+12-point Times New Roman body text. Both PDFs were rasterized and checked for
+page numbering, text bounds and image placement. The viva contains 62
+questions on 13 A4 pages. The main application returned HTTP 200 on port 8501.
+The default Toy Story query returned six results and ranked Toy Story 2 first
+at 98.2/100. See PROGRESS.md for packaging and reproduction evidence.
+
+EXTRACTED RELEASE
+The ZIP rebuilt under a fresh Python 3.12.16 Windows environment. All 58
+automated tests, 20 offline Edge checks and 6 controlled connected-mode Edge
+checks passed. pip check reported no broken requirements. A fresh backtest
+reproduced precision, recall, hit rate, NDCG and coverage for each of the
+seven historical comparisons. All nine files and 93 source members passed
+byte or archive integrity checks. No private cache, dotenv secret file, runtime
+log, SQLite collection, environment or JWT-like credential was found in the ZIP.
+
+A supplementary landing-page checker reported 34 findings, including Streamlit
+bundle syntax treated as shaders, static wrappers and native-widget focus.
+Targeted Edge checks verified the visible search label, keyboard Enter
+navigation and a strengthened 3 px focus outline. The supplementary checker
+is recorded separately from the passing application suites.
