@@ -322,11 +322,15 @@ Search MovieLens, generate hybrid recommendations, save your collection and insp
 
 **61. Where does the read token go?**
 
-The server reads it from the environment or private .env file and sends a bearer header to the official API. Movie images load without that header.
+Locally the server reads it from environment variables or a private .env file; on Streamlit Community Cloud it lives in encrypted Streamlit Secrets under [tmdb] and sends a bearer header server-side. Movie images load directly from image.tmdb.org without that header.
 
-**62. What did the browser checks prove?**
+**62. How is the project hosted publicly?**
 
-Edge opened the live release catalogue at four screen sizes, loaded official artwork and followed a poster to its matching dossier. Separate tests covered offline browsing and provider failures. New-release ranking quality still needs its own evaluation.
+CINEVERSE runs on Streamlit Community Cloud at https://cineverse-ai-z.streamlit.app/ via cloud/app.py, building the read-only MovieLens engine once from ml-latest-small.zip while giving each visitor an isolated temporary SQLite favourites database.
+
+**63. What did the browser checks prove?**
+
+Edge verified the offline and live catalogues at desktop, laptop, tablet and phone viewports locally, and live browser inspection confirmed https://cineverse-ai-z.streamlit.app/ renders TMDB posters, backdrops, Latest Released Movies, dossiers and Toy Story recommendations (98.2/100) cleanly on desktop and 390-pixel mobile. New-release ranking quality still needs its own evaluation.
 
 ## Reading the important source modules
 

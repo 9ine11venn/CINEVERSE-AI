@@ -24,7 +24,8 @@ def main():
         (doc/"PROJECT_EXPLANATION.md","06_Project_Explanation.md"),
         (ROOT/"documentation/SETUP_INSTRUCTIONS.txt","07_Setup_Instructions.txt"),
         (OUTPUT/"test_report.txt","08_Test_Report.txt"),
-        (OUTPUT/"evaluation.csv","09_Model_Evaluation.csv")]:
+        (OUTPUT/"evaluation.csv","09_Model_Evaluation.csv"),
+        (doc/"figures/live_qr.png","10_Live_App_QR_Code.png")]:
         target=dest/name
         if not target.is_file() or not filecmp.cmp(src,target,shallow=False):
             shutil.copyfile(src,target)

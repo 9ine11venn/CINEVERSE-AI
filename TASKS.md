@@ -37,6 +37,6 @@
 - [x] Audit repository, git history, and submission archive for exposed credentials or secrets.
 - [x] Verify Linux cloud dependencies (`cloud/requirements.txt`), bundled MovieLens startup (`cloud/app.py`), and Streamlit Secrets support.
 - [x] Push verified source updates to `https://github.com/9ine11venn/CINEVERSE-AI` (`main`).
-- [ ] Deploy `cloud/app.py` on Streamlit Community Cloud and configure TMDB secrets privately.
-- [ ] Verify the live public URL (desktop, mobile responsiveness, posters, latest movies, AI recommendations).
-- [ ] Generate QR code from the verified public URL and update academic documentation and `CINEVERSE_FINAL_SUBMISSION/`.
+- [x] Deploy `cloud/app.py` on Streamlit Community Cloud and configure TMDB secrets privately.
+- [x] Verify the live public URL (`https://cineverse-ai-z.streamlit.app/` — desktop, mobile responsiveness, posters, latest movies, AI recommendations).
+- [x] Generate QR code (`documentation/figures/live_qr.png`) from the verified public URL and update academic documentation and `CINEVERSE_FINAL_SUBMISSION/`.

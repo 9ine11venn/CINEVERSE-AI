@@ -64,6 +64,10 @@ Optional live discovery
    movie identity and three CDN image sizes in a temporary cache. Exit 2 means
    required configuration is missing. Start the app and run
    node scripts/browser_live_acceptance.cjs for the optional live Edge checks.
+Live public web deployment (Streamlit Community Cloud)
+    https://cineverse-ai-z.streamlit.app/
+    QR code image: documentation/figures/live_qr.png
+
 Before printing, complete the editable student and faculty fields and obtain signatures.
 See README.md for the evaluation protocol, licence, report rebuild and browser-test commands.
 

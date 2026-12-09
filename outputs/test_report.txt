@@ -51,6 +51,15 @@ PASS  Latest-release deep link and 2:3 poster layout at four viewport sizes.
 PASS  Stable dossier link, decoded full poster and browser credential isolation.
 Live screenshots stay in the private build folder. Distributed images show offline mode.
 
+STREAMLIT COMMUNITY CLOUD LIVE VERIFICATION
+URL: https://cineverse-ai-z.streamlit.app/ (deployed from 9ine11venn/CINEVERSE-AI main, cloud/app.py)
+PASS  Sidebar status reports "TMDB enabled" with Offline demo off and zero client-exposed credentials.
+PASS  Home displays live hero backdrop (image.tmdb.org/t/p/w1280) and 15 live shelf posters across Trending today, Latest releases and Now playing in India, plus 6 TMDB-illustrated historical cards.
+PASS  Latest Released Movies collection returns 20 films (18/20 w342 posters on page 1 at exact 2:3 ratio) with release dates and working Back to Home navigation.
+PASS  Live film dossier (tmdb:1437511) and archive dossier (ml:1 Toy Story) decode w342 posters and generate Content-Based AI Recommendations and Hybrid AI Recommendations (Toy Story 2 at 98.2/100).
+PASS  AI recommendations page generates 6 scored Toy Story recommendations; desktop (1366x768) and mobile (390x844) layouts show zero horizontal overflow and zero console errors.
+PASS  QR code (documentation/figures/live_qr.png) generated and pixel-verified to decode to https://cineverse-ai-z.streamlit.app/.
+
 The unchanged MovieLens dataset contains 9,742 films, 610 viewers, 100,836
 ratings and 3,683 tags. Original selection digest:
 31ad425c253bec912455c57b8c0557ca2ef5d633d6a499745195007001968ae3.

@@ -43,7 +43,10 @@ Run `python -m scripts.check_tmdb --auth-only` for the official token check. Aft
 
 ## Streamlit Community Cloud
 
-Deploy the private GitHub repository `9ine11venn/CINEVERSE-AI`, branch `main`, with entry point `cloud/app.py` and Python 3.12. Community Cloud installs the runtime dependencies in `cloud/requirements.txt`. Windows setup and the academic tools continue to use the root requirements file.
+**Live public deployment:** [https://cineverse-ai-z.streamlit.app/](https://cineverse-ai-z.streamlit.app/)  
+QR code: `documentation/figures/live_qr.png`.
+
+Deploy the private GitHub repository `9ine11venn/CINEVERSE-AI`, branch `main`, with entry point `cloud/app.py`. Community Cloud installs the runtime dependencies in `cloud/requirements.txt` (exact verified pins for Python 3.12–3.13 and binary wheel bounds for Python 3.14). Windows setup and the academic tools continue to use the root requirements file.
 
 The hosted entry point verifies the bundled MovieLens ZIP and fits the same sparse models once per server process. Sessions share the read-only model. Each visitor gets a separate temporary SQLite favourites database. Reloads, full-page navigation or a server restart may clear a hosted collection. The desktop app retains its local SQLite database across restarts.
 

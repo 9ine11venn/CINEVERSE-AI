@@ -92,7 +92,7 @@ def build():
     page("Abstract")
     p(f"A viewer who remembers one favourite film can still find it difficult to select another from a large catalogue. CINEVERSE accepts one or more favourites, compares each eligible title with them, and displays a short ranked list. It runs on a local Windows computer. The dataset contains {ds['movies']:,} films, {ds['ratings']:,} ratings and {ds['tags']:,} tag applications from {ds['users']} viewers.")
     p("The content model encodes genres and tags with TF-IDF. The second model compares sparse viewer-rating vectors. An earlier validation period selected 5% content and 95% collaborative contribution after per-query scaling. A query with no positive collaborative match uses content alone.")
-    p("An optional TMDB catalogue supplies current listings and artwork under appropriate permission. A separate content engine can rank unseen films using available metadata. The live integration was tested with a controlled transport. The numerical backtest below describes MovieLens.")
+    p("An optional TMDB catalogue supplies current listings and artwork under appropriate permission. A separate content engine can rank unseen films using available metadata. The system is also deployed publicly on Streamlit Community Cloud with session-isolated SQLite collections and Streamlit Secrets authentication. The numerical backtest below describes MovieLens.")
     win=scores.loc[scores.ndcg.idxmax()]
     hy=scores.loc[scores.algorithm.eq(chosen["hybrid"])].iloc[0]
     p(f"Seven frozen configurations were evaluated at K = 10 for {audit['eligible_users']} returning viewers. The selected weighted hybrid achieved NDCG {hy.ndcg:.4f}. Reciprocal rank fusion had the highest observed final NDCG ({win.ndcg:.4f}). The small cohorts and previously reported test split limit generalisation.")
@@ -328,8 +328,12 @@ def build():
     p("Each nonempty seed vector is compared with candidates by cosine. Positive scores are averaged over usable seeds and the selected films are excluded. A bounded set of recently browsed films and one discovery page supplement the historical archive. The process needs no new user ratings, no dense all-pairs matrix and no retraining when a new title appears.")
     p("Content and historical hybrid results appear in separate lists. Mixing their raw scores could reward a candidate for missing evidence. The historical metrics on page 26 apply only to the MovieLens experiment. No independent relevance labels were available for new releases.")
     sub("What was exercised")
-    p("Edge verified the authenticated TMDB catalogue at four screen sizes. Five production feeds returned 20 films each. A thumbnail, poster and backdrop decoded successfully, and a poster opened the corresponding film dossier. Offline captures illustrate the interface. Controlled tests separately exercised timeouts, cached search and cold-start recommendations.")
+    p("Edge verified the authenticated TMDB catalogue at four screen sizes locally and verified the deployed Streamlit Community Cloud site (https://cineverse-ai-z.streamlit.app/) on desktop (1366×768) and mobile (390×844) widths. Live checks confirmed TMDB Secrets authentication, w1280 hero backdrop, 15 Home shelf posters, Latest Released Movies 2:3 cards, live film dossiers with cold-start recommendations, and Toy Story Hybrid AI recommendations (Toy Story 2 at 98.2/100) with zero client token exposure.")
     p("This product uses the TMDB API but is not endorsed or certified by TMDB. Consult the current API agreement and obtain permission for this AI application before enabling live access. TMDB developer guides: https://developer.themoviedb.org/docs/getting-started and https://developer.themoviedb.org/docs/faq. Terms: https://www.themoviedb.org/api-terms-of-use")
+    page("Appendix F  Cloud deployment and live access")
+    p("CINEVERSE is deployed publicly on Streamlit Community Cloud at https://cineverse-ai-z.streamlit.app/ from the private GitHub repository (9ine11venn/CINEVERSE-AI, main branch, entry point cloud/app.py). On startup, src/hosted.py verifies the SHA-256 digest of the bundled ml-latest-small.zip archive and builds the read-only sparse recommender once per server process (0.18 s, +18.2 MB RSS). Each browser session receives an isolated temporary SQLite database for favourites.")
+    p("cloud/requirements.txt pins exact tested library versions for Python 3.12–3.13 and prebuilt binary wheel bounds for Python 3.14, while stretch_kwarg() adapts container-width parameters across Streamlit 1.49 and 1.51–1.66. TMDB credentials reside exclusively in Streamlit Community Cloud Secrets ([tmdb]) and are keyed by SHA-256 digest in @st.cache_resource so credential updates propagate immediately without exposing any token to the browser.")
+    r.image(fig/"live_qr.png","QR code for the verified live deployment (https://cineverse-ai-z.streamlit.app/).",5.2)
     # Section ranges keep the printed front matter compact. Numbers are verified after export.
     groups=[("Certificate, declaration and acknowledgement",2),("Abstract",5),("List of figures",7),
             ("1–3   Introduction, background and requirements",8),("4–6   Dataset, preparation and exploration",11),
@@ -338,7 +342,7 @@ def build():
             ("18–19   Evaluation protocol and results",25),("20   Functional testing and validation",27),
             ("21–22   Limitations, future work and conclusion",28),("References",30),
             ("Appendix A   Reading the source",31),("Appendix B   Rating support and evaluation",32),("Appendix C   Fusion audit and selection",33),
-            ("Appendices D–E   Live catalogue and cold-start retrieval",34)]
+            ("Appendices D–F   Live catalogue, cold start and cloud access",34)]
     r.contents(toc,groups)
     r.contents(lof,r.figures)
     path=out/"CINEVERSE_Project_Report.docx"
